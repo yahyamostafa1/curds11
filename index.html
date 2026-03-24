@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRUDS - Product Management System</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+  <style>
+    body {
+      background: #0d0f14;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      transition: 0.3s;
+    }
+
+    h1 {
+      font-size: 60px;
+      font-weight: bold;
+    }
+
+    .subtitle {
+      color: #ccc;
+      margin-bottom: 40px;
+    }
+
+    .card-dark {
+      background: #1a1d24;
+      border-radius: 10px;
+      padding: 25px;
+    }
+
+    .form-control {
+      background: #2a2f38;
+      border: none;
+      color: #fff;
+    }
+
+    .form-control:focus {
+      background: #2a2f38;
+      color: #fff;
+      box-shadow: 0 0 5px red;
+    }
+
+    .btn-danger {
+      background: #d63031;
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background: #ff3b3b;
+    }
+
+    table {
+      background: #1a1d24;
+    }
+
+    footer {
+      margin-top: 80px;
+      color: #aaa;
+    }
+
+    .light-mode {
+      background: #f5f5f5;
+      color: #000;
+    }
+
+    .light-mode .card-dark {
+      background: #fff;
+      color: #000;
+    }
+
+    .light-mode .form-control {
+      background: #eee;
+      color: #000;
+    }
+
+    .light-mode table {
+      background: #fff;
+      color: #000;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container py-5">
+
+    <div class="text-right mb-3">
+      <button id="modeBtn" class="btn btn-light btn-sm">🌙 Dark Mode</button>
+    </div>
+
+    <div class="text-center">
+      <h1>CRUDS</h1>
+      <p class="subtitle">Product Management System</p>
+    </div>
+
+    <div class="card-dark mb-5">
+      <h3 class="text-center mb-4">Create</h3>
+
+      <form id="productForm">
+        <input type="text" id="ProName" class="form-control mb-3" placeholder="Title">
+
+        <div class="form-row">
+          <div class="col">
+            <input type="number" id="ProPrice" class="form-control mb-3" placeholder="Price">
+          </div>
+          <div class="col">
+            <input type="text" id="ProCategory" class="form-control mb-3" placeholder="Category">
+          </div>
+        </div>
+
+        <textarea id="ProDesc" class="form-control mb-3" placeholder="Description"></textarea>
+
+        <button type="submit" id="btn" class="btn btn-danger btn-block">
+          Add Product
+        </button>
+      </form>
+    </div>
+
+    <div class="card-dark mb-5">
+      <h3 class="text-center mb-4">Search</h3>
+      <input type="text" id="proSearch" class="form-control" placeholder="Search by Title...">
+    </div>
+
+    <div class="card-dark">
+      <h3 class="text-center mb-4">Products</h3>
+
+      <table class="table table-dark table-hover text-center">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Controls</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+
+      <button onclick="deleteAll()" class="btn btn-danger btn-block">
+        Remove All Products
+      </button>
+    </div>
+
+    <footer class="text-center">
+      <p>Copyright © 2026 Developed By Yahia</p>
+    </footer>
+
+  </div>
+
+  <script>
+
+    var container = [];
+    let currentIndex = -1;
+
+    if (localStorage.getItem("Product")) {
+      container = JSON.parse(localStorage.getItem("Product"));
+      displayProducts();
+    }
+
+    var ProName = document.getElementById("ProName");
+    var ProPrice = document.getElementById("ProPrice");
+    var ProCategory = document.getElementById("ProCategory");
+    var ProDesc = document.getElementById("ProDesc");
+    var btn = document.getElementById("btn");
+    var proSearch = document.getElementById("proSearch");
+    var form = document.getElementById("productForm");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      if (btn.textContent.trim() === "Add Product") {
+        addProduct();
+      } else {
+        updateProduct();
+      }
+    });
+
+    function addProduct() {
+
+      if (
+        ProName.value.trim() === "" ||
+        ProPrice.value.trim() === "" ||
+        ProCategory.value.trim() === "" ||
+        ProDesc.value.trim() === ""
+      ) {
+        alert("Fill all fields");
+        return;
+      }
+
+      var product = {
+        title: ProName.value,
+        price: ProPrice.value,
+        category: ProCategory.value,
+        desc: ProDesc.value
+      };
+
+      container.push(product);
+      localStorage.setItem("Product", JSON.stringify(container));
+      displayProducts();
+      clearForm();
+    }
+
+    function displayProducts() {
+      var cartona = "";
+
+      for (let i = 0; i < container.length; i++) {
+        cartona += `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${container[i].title}</td>
+      <td>${container[i].price}</td>
+      <td>${container[i].category}</td>
+      <td>${container[i].desc}</td>
+      <td>
+        <button onclick="deleteRow(${i})" class="btn btn-danger btn-sm">Delete</button>
+        <button onclick="setUpdate(${i})" class="btn btn-warning btn-sm">Update</button>
+      </td>
+    </tr>
+    `;
+      }
+
+      document.getElementById("tbody").innerHTML = cartona;
+    }
+
+    function deleteRow(index) {
+      container.splice(index, 1);
+      localStorage.setItem("Product", JSON.stringify(container));
+      displayProducts();
+    }
+
+    function deleteAll() {
+      container = [];
+      localStorage.removeItem("Product");
+      displayProducts();
+    }
+
+    function setUpdate(index) {
+      btn.textContent = "Update Product";
+
+      ProName.value = container[index].title;
+      ProPrice.value = container[index].price;
+      ProCategory.value = container[index].category;
+      ProDesc.value = container[index].desc;
+
+      currentIndex = index;
+    }
+
+    function updateProduct() {
+
+      container[currentIndex] = {
+        title: ProName.value,
+        price: ProPrice.value,
+        category: ProCategory.value,
+        desc: ProDesc.value
+      };
+
+      localStorage.setItem("Product", JSON.stringify(container));
+      displayProducts();
+      clearForm();
+
+      btn.textContent = "Add Product";
+    }
+
+    proSearch.addEventListener("keyup", function () {
+      searchProduct(this.value);
+    });
+
+    function searchProduct(term) {
+      var cartona = "";
+
+      for (let i = 0; i < container.length; i++) {
+        if (container[i].title.toLowerCase().includes(term.toLowerCase())) {
+          cartona += `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${container[i].title}</td>
+        <td>${container[i].price}</td>
+        <td>${container[i].category}</td>
+        <td>${container[i].desc}</td>
+        <td>
+          <button onclick="deleteRow(${i})" class="btn btn-danger btn-sm">Delete</button>
+          <button onclick="setUpdate(${i})" class="btn btn-warning btn-sm">Update</button>
+        </td>
+      </tr>
+      `;
+        }
+      }
+
+      document.getElementById("tbody").innerHTML = cartona;
+    }
+
+    function clearForm() {
+      ProName.value = "";
+      ProPrice.value = "";
+      ProCategory.value = "";
+      ProDesc.value = "";
+    }
+
+    var modeBtn = document.getElementById("modeBtn");
+
+    modeBtn.onclick = function () {
+      document.body.classList.toggle("light-mode");
+
+      if (document.body.classList.contains("light-mode")) {
+        modeBtn.textContent = "☀️ Light Mode";
+        localStorage.setItem("mode", "light");
+      } else {
+        modeBtn.textContent = "🌙 Dark Mode";
+        localStorage.setItem("mode", "dark");
+      }
+    };
+
+    if (localStorage.getItem("mode") === "light") {
+      document.body.classList.add("light-mode");
+      modeBtn.textContent = "☀️ Light Mode";
+    }
+
+  </script>
+
+</body>
+
+</html>
